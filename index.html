@@ -1,0 +1,1711 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Work Focus Timer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .bismillah {
+            font-size: 1.8em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            opacity: 0.98;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .tagline {
+            font-size: 1.5em;
+            font-weight: 500;
+            opacity: 0.95;
+            margin-bottom: 12px;
+        }
+
+        .credits {
+            font-size: 1em;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .timer-display {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .time {
+            font-size: 8em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .time.shallow {
+            color: #764ba2;
+        }
+
+        .time.break {
+            color: #48bb78;
+        }
+
+        .mode-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mode-btn.active {
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .mode-btn.deep {
+            background: #e0e7ff;
+            color: #667eea;
+        }
+
+        .mode-btn.deep.active {
+            background: #667eea;
+        }
+
+        .mode-btn.shallow {
+            background: #f3e8ff;
+            color: #764ba2;
+        }
+
+        .mode-btn.shallow.active {
+            background: #764ba2;
+        }
+
+        .mode-btn.break {
+            background: #c6f6d5;
+            color: #48bb78;
+        }
+
+        .mode-btn.break.active {
+            background: #48bb78;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .control-btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-secondary {
+            background: #718096;
+            color: white;
+            box-shadow: 0 4px 12px rgba(113, 128, 150, 0.4);
+        }
+
+        .btn-secondary:hover {
+            background: #4a5568;
+            transform: translateY(-2px);
+        }
+
+        .setup-section {
+            margin-top: 30px;
+        }
+
+        .setup-section h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .stats-card h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .stat-box {
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .stat-box.sessions {
+            background: #e0e7ff;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .stat-label.sessions {
+            color: #667eea;
+        }
+
+        .stat-label.distractions {
+            color: #e53e3e;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .stat-value.sessions {
+            color: #5a67d8;
+        }
+
+        .stat-value.distractions {
+            color: #c53030;
+        }
+
+        .stat-box.distractions {
+            background: #fed7d7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .distraction-btn {
+            background: #e53e3e;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .distraction-btn:hover {
+            background: #c53030;
+        }
+
+        .principles-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 25px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .principles-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .principles-list {
+            list-style: none;
+            font-size: 0.95em;
+            line-height: 1.8;
+        }
+
+        .principles-list li {
+            margin-bottom: 10px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .principles-list li span:first-child {
+            color: #fbbf24;
+            font-weight: 700;
+        }
+
+        .clear-btn {
+            width: 100%;
+            background: #e53e3e;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .clear-btn:hover {
+            background: #c53030;
+        }
+
+        .sessions-history {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .sessions-history h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .session-item {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: border-color 0.3s;
+        }
+
+        .session-item:hover {
+            border-color: #667eea;
+        }
+
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .session-title {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 1.1em;
+        }
+
+        .session-date {
+            font-size: 0.85em;
+            color: #718096;
+        }
+
+        .delete-session-btn {
+            background: none;
+            border: none;
+            color: #e53e3e;
+            cursor: pointer;
+            font-size: 1.2em;
+        }
+
+        .delete-session-btn:hover {
+            color: #c53030;
+        }
+
+        .session-details {
+            font-size: 0.9em;
+            color: #4a5568;
+            line-height: 1.6;
+        }
+
+        .session-notes {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f7fafc;
+            border-radius: 6px;
+            font-style: italic;
+            color: #4a5568;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-content h3 {
+            font-size: 2em;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+
+        .modal-content p {
+            color: #718096;
+            margin-bottom: 20px;
+        }
+
+        .modal-content textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            resize: none;
+            font-family: inherit;
+            margin-bottom: 20px;
+        }
+
+        .modal-content textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1em;
+            cursor: pointer;
+        }
+
+        .modal-btn.save {
+            background: #667eea;
+            color: white;
+        }
+
+        .modal-btn.save:hover {
+            background: #5568d3;
+        }
+
+        .modal-btn.skip {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .modal-btn.skip:hover {
+            background: #cbd5e0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .notes-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .notes-section h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .notes-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 1em;
+            resize: vertical;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .notes-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .notes-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .notes-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95em;
+        }
+
+        .save-notes-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .save-notes-btn:hover {
+            background: #5568d3;
+        }
+
+        .clear-notes-btn {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .clear-notes-btn:hover {
+            background: #cbd5e0;
+        }
+
+        .notes-saved-indicator {
+            color: #48bb78;
+            font-size: 0.9em;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .notes-saved-indicator.show {
+            display: flex;
+        }
+
+        .planning-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .planning-section h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .plan-input-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: end;
+        }
+
+        .plan-input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .plan-input-group label {
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .plan-input-group input {
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .plan-input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .set-plan-btn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .set-plan-btn:hover {
+            background: #5568d3;
+        }
+
+        .current-plan {
+            background: #f7fafc;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .current-plan.none {
+            border-left-color: #cbd5e0;
+        }
+
+        .plan-detail {
+            color: #4a5568;
+            margin-bottom: 5px;
+            font-size: 0.95em;
+        }
+
+        .plan-detail strong {
+            color: #2d3748;
+        }
+
+        .progress-bar-container {
+            background: #e2e8f0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .progress-bar.complete {
+            background: linear-gradient(90deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .progress-bar.warning {
+            background: linear-gradient(90deg, #ed8936 0%, #dd6b20 100%);
+        }
+
+        .outcome-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .outcome-card h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .outcome-badge {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .outcome-badge.excellence {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+        }
+
+        .outcome-badge.proficient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .outcome-badge.developing {
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+            color: white;
+        }
+
+        .outcome-badge.needs-support {
+            background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+            color: white;
+        }
+
+        .outcome-description {
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-size: 1.05em;
+        }
+
+        .remedy-section {
+            background: #fef5e7;
+            border-left: 4px solid #fbbf24;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .remedy-section h4 {
+            color: #d97706;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .remedy-section ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .remedy-section li {
+            color: #4a5568;
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .view-summary-btn {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1em;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .view-summary-btn:hover {
+            background: #5568d3;
+        }
+
+        @media (max-width: 768px) {
+            .plan-input-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .manual-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 1.5em;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .manual-btn:hover {
+            background: #5568d3;
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.5);
+        }
+
+        .manual-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1001;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .manual-modal.active {
+            display: flex;
+        }
+
+        .manual-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .manual-content h2 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .manual-content h3 {
+            color: #2d3748;
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .manual-content h4 {
+            color: #4a5568;
+            font-size: 1.2em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .manual-content p {
+            color: #4a5568;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .manual-content ul, .manual-content ol {
+            color: #4a5568;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            padding-left: 25px;
+        }
+
+        .manual-content li {
+            margin-bottom: 8px;
+        }
+
+        .manual-content strong {
+            color: #2d3748;
+        }
+
+        .manual-close-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1em;
+            cursor: pointer;
+            margin-top: 30px;
+            width: 100%;
+        }
+
+        .manual-close-btn:hover {
+            background: #5568d3;
+        }
+
+        .feature-box {
+            background: #f7fafc;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        .tip-box {
+            background: #fef5e7;
+            border-left: 4px solid #fbbf24;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+            <h1>Deep Work Timer</h1>
+            <div class="tagline">Good Outcomes Require Focus</div>
+            <div class="credits">Developed and Compiled by Zaid Adib Ansari - The Balanced Middle Path Academy, LLC</div>
+        </div>
+
+        <div class="main-grid">
+            <div>
+                <!-- Session Planning -->
+                <div class="planning-section">
+                    <h3>📋 Session Planning</h3>
+                    <div class="plan-input-row">
+                        <div class="plan-input-group">
+                            <label>Goal Description</label>
+                            <input type="text" id="planGoal" placeholder="e.g., Complete Chapter 3 draft">
+                        </div>
+                        <div class="plan-input-group">
+                            <label>Target Sessions</label>
+                            <input type="number" id="planTarget" min="1" placeholder="e.g., 40">
+                        </div>
+                        <button class="set-plan-btn" onclick="setPlan()">Set Plan</button>
+                    </div>
+                    <div id="currentPlanDisplay" class="current-plan none">
+                        <div class="plan-detail"><strong>Current Plan:</strong> No plan set</div>
+                    </div>
+                    <div id="progressBarContainer" class="progress-bar-container" style="display: none;">
+                        <div id="progressBar" class="progress-bar">0%</div>
+                    </div>
+                </div>
+
+                <!-- Timer Card -->
+                <div class="card">
+                    <div class="timer-display">
+                        <div id="timeDisplay" class="time">25:00</div>
+                        
+                        <div class="mode-buttons">
+                            <button class="mode-btn deep active" onclick="setMode('deep')">Deep Work (25m)</button>
+                            <button class="mode-btn shallow" onclick="setMode('shallow')">Shallow (15m)</button>
+                            <button class="mode-btn break" onclick="setMode('break')">Break (5m)</button>
+                        </div>
+
+                        <div class="controls">
+                            <button id="toggleBtn" class="control-btn btn-primary" onclick="toggleTimer()">
+                                <span>▶</span> Start
+                            </button>
+                            <button class="control-btn btn-secondary" onclick="resetTimer()">
+                                <span>↻</span> Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Setup Card -->
+                <div class="card setup-section">
+                    <h3>🎯 Deep Work Setup</h3>
+                    <div class="input-group">
+                        <label>Current Task (Be Specific)</label>
+                        <input type="text" id="currentTask" placeholder="e.g., Write introduction for Chapter 3">
+                    </div>
+                    <div class="input-group">
+                        <label>Pre-Work Ritual</label>
+                        <input type="text" id="ritual" placeholder="e.g., Close email, silence phone, prepare coffee">
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <!-- Stats Card -->
+                <div class="stats-card">
+                    <h3>Session Stats</h3>
+                    <div class="stat-box sessions">
+                        <div class="stat-label sessions">Sessions Completed</div>
+                        <div id="sessionsCount" class="stat-value sessions">0</div>
+                    </div>
+                    <div class="stat-box distractions">
+                        <div>
+                            <div class="stat-label distractions">Distractions Logged</div>
+                            <div id="distractionsCount" class="stat-value distractions">0</div>
+                        </div>
+                        <button class="distraction-btn" onclick="logDistraction()">+1</button>
+                    </div>
+                </div>
+
+                <!-- Principles Card -->
+                <div class="principles-card">
+                    <h3>🛡️ Deep Work Rules</h3>
+                    <ul class="principles-list">
+                        <li><span>1.</span> <span>Work deeply without distraction</span></li>
+                        <li><span>2.</span> <span>Embrace boredom between sessions</span></li>
+                        <li><span>3.</span> <span>Quit social media during work blocks</span></li>
+                        <li><span>4.</span> <span>Drain shallow work</span></li>
+                    </ul>
+                </div>
+
+                <!-- Clear Button -->
+                <div class="card">
+                    <button class="clear-btn" onclick="clearAll()">
+                        <span>🗑️</span> Clear All Data
+                    </button>
+                    <button class="view-summary-btn" onclick="viewSummary()">
+                        📊 View Performance Summary
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Outcome Summary Section -->
+        <div id="outcomeSummary" class="outcome-card" style="display: none;">
+            <h3>🎯 Performance Summary & Outcome</h3>
+            <div id="outcomeContent"></div>
+        </div>
+
+        <!-- Sessions History -->
+        <div id="sessionsHistory" class="sessions-history hidden">
+            <h3>💾 Saved Sessions</h3>
+            <div id="sessionsList"></div>
+        </div>
+
+        <!-- Notes Section -->
+        <div class="notes-section">
+            <h3>📝 Session Notes</h3>
+            <textarea id="workNotes" class="notes-textarea" placeholder="Take notes during your deep work session...
+
+• Key insights and breakthroughs
+• Problems encountered
+• Next steps
+• Resources to review later
+
+Your notes are automatically saved."></textarea>
+            <div class="notes-actions">
+                <button class="notes-btn save-notes-btn" onclick="saveNotes()">💾 Save Notes</button>
+                <button class="notes-btn clear-notes-btn" onclick="clearNotes()">Clear</button>
+                <div id="notesSavedIndicator" class="notes-saved-indicator">
+                    <span>✓</span> Notes saved
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Manual Button -->
+    <button class="manual-btn" onclick="openManual()" title="User Manual">?</button>
+
+    <!-- User Manual Modal -->
+    <div id="manualModal" class="manual-modal">
+        <div class="manual-content">
+            <h2>🧠 Deep Work Timer - User Manual</h2>
+            <p><em>Master the art of focused work with this comprehensive guide</em></p>
+
+            <h3>📖 Introduction</h3>
+            <p>The Deep Work Timer is built on principles from Cal Newport's groundbreaking book "Deep Work: Rules for Focused Success in a Distracted World." This tool helps you cultivate the ability to focus without distraction on cognitively demanding tasks.</p>
+            
+            <div class="feature-box">
+                <strong>Core Philosophy:</strong> Good Outcomes Require Focus. This timer helps you build the mental muscles needed for sustained concentration and high-quality work.
+            </div>
+
+            <h3>🎯 Getting Started</h3>
+            
+            <h4>1. Choose Your Work Mode</h4>
+            <p>Select the appropriate timer mode for your current task:</p>
+            <ul>
+                <li><strong>Deep Work (25 minutes):</strong> For cognitively demanding tasks requiring full concentration - writing, coding, analysis, creative work</li>
+                <li><strong>Shallow Work (15 minutes):</strong> For necessary but not intellectually demanding tasks - emails, scheduling, administrative work</li>
+                <li><strong>Break (5 minutes):</strong> For rest periods between sessions</li>
+            </ul>
+
+            <h4>2. Set Up Your Session</h4>
+            <p>Before starting the timer, complete the Deep Work Setup:</p>
+            <ul>
+                <li><strong>Current Task:</strong> Be specific about what you'll accomplish (e.g., "Draft introduction for quarterly report" not just "write report")</li>
+                <li><strong>Pre-Work Ritual:</strong> Define your preparation routine (e.g., "Close email, silence phone, prepare coffee, review outline")</li>
+            </ul>
+
+            <div class="tip-box">
+                <strong>💡 Pro Tip:</strong> Consistent rituals train your brain to enter deep work mode faster. Use the same ritual before each session.
+            </div>
+
+            <h4>3. Execute Your Deep Work Session</h4>
+            <ol>
+                <li>Complete your pre-work ritual</li>
+                <li>Press START when you're ready to begin focused work</li>
+                <li>Eliminate all distractions</li>
+                <li>Work with full concentration until the timer completes</li>
+            </ol>
+
+            <h3>⚙️ Features & Functions</h3>
+
+            <h4>Timer Controls</h4>
+            <ul>
+                <li><strong>Start/Pause:</strong> Begin or pause your session</li>
+                <li><strong>Reset:</strong> Return to the default time for your selected mode</li>
+                <li><strong>Mode Selection:</strong> Switch between Deep Work, Shallow Work, and Break modes</li>
+            </ul>
+
+            <h4>Distraction Logging</h4>
+            <p>The distraction counter is a crucial accountability tool. Each time you notice your attention wandering or feel tempted to check something unrelated:</p>
+            <ol>
+                <li>Click the "+1" button in the Distractions box</li>
+                <li>Acknowledge the distraction</li>
+                <li>Immediately return to your task</li>
+            </ol>
+            <p>Over time, tracking distractions helps you identify patterns and reduce their frequency.</p>
+
+            <h4>Session Notes</h4>
+            <p>The dedicated notes section allows you to capture insights during or after your work session:</p>
+            <ul>
+                <li>Document breakthroughs and key insights</li>
+                <li>Track problems encountered</li>
+                <li>Note next steps for continuation</li>
+                <li>Record resources to review later</li>
+            </ul>
+            <p>Click "Save Notes" to preserve your notes. They're stored locally in your browser.</p>
+
+            <h4>Session Saving</h4>
+            <p>When a timer completes, you'll see a save dialog. You can:</p>
+            <ul>
+                <li>Add session-specific notes about what you accomplished</li>
+                <li>Save the session to build your work history</li>
+                <li>Skip saving if you prefer not to record this session</li>
+            </ul>
+
+            <h4>Session History</h4>
+            <p>Saved sessions appear at the bottom of the page, showing:</p>
+            <ul>
+                <li>Task completed</li>
+                <li>Date and time</li>
+                <li>Work mode used</li>
+                <li>Pre-work ritual followed</li>
+                <li>Number of distractions logged</li>
+                <li>Session notes</li>
+            </ul>
+            <p>Review your history to identify productive patterns and celebrate progress.</p>
+
+            <h3>📚 Deep Work Principles</h3>
+            <p>The four rules visible in the sidebar represent Cal Newport's core deep work methodology:</p>
+
+            <h4>Rule 1: Work Deeply Without Distraction</h4>
+            <p>Deep work requires unbroken concentration. During sessions, commit to zero interruptions - no email, no phone, no multitasking.</p>
+
+            <h4>Rule 2: Embrace Boredom Between Sessions</h4>
+            <p>Don't fill every break with stimulation. Your brain needs downtime to consolidate learning and prepare for the next deep session.</p>
+
+            <h4>Rule 3: Quit Social Media During Work Blocks</h4>
+            <p>Social media is engineered to fragment attention. During deep work hours, eliminate access completely.</p>
+
+            <h4>Rule 4: Drain Shallow Work</h4>
+            <p>Minimize time spent on shallow tasks. Batch email responses, meetings, and administrative tasks into dedicated shallow work blocks.</p>
+
+            <h3>💡 Best Practices</h3>
+
+            <h4>Building Your Deep Work Capacity</h4>
+            <ul>
+                <li><strong>Start Small:</strong> Begin with one 25-minute session if you're new to focused work</li>
+                <li><strong>Increase Gradually:</strong> Add sessions as your concentration stamina improves</li>
+                <li><strong>Track Progress:</strong> Use the sessions completed counter to build momentum</li>
+                <li><strong>Review Patterns:</strong> Check your session history weekly to identify what works</li>
+            </ul>
+
+            <h4>Optimal Scheduling</h4>
+            <ul>
+                <li>Schedule deep work during your peak cognitive hours (usually morning)</li>
+                <li>Protect your deep work time - communicate boundaries to colleagues</li>
+                <li>Alternate deep work sessions with breaks or shallow work</li>
+                <li>Limit deep work to 4 hours per day maximum (highly trained individuals)</li>
+            </ul>
+
+            <h4>Environmental Setup</h4>
+            <ul>
+                <li>Create a dedicated deep work space if possible</li>
+                <li>Use noise-cancelling headphones or white noise</li>
+                <li>Remove all potential distractions from your workspace</li>
+                <li>Have water and necessary materials ready before starting</li>
+            </ul>
+
+            <h3>🔧 Technical Information</h3>
+
+            <h4>Data Storage</h4>
+            <p>All data (sessions, notes, statistics) is stored locally in your browser using localStorage. Your information never leaves your device.</p>
+
+            <h4>Clear All Function</h4>
+            <p>The "Clear All Data" button removes:</p>
+            <ul>
+                <li>All saved sessions</li>
+                <li>Session and distraction counters</li>
+                <li>Current task and ritual entries</li>
+                <li>Session notes</li>
+            </ul>
+            <p>This action requires confirmation and cannot be undone.</p>
+
+            <h3>🎯 Measuring Success</h3>
+            <p>Track these metrics to evaluate your deep work practice:</p>
+            <ul>
+                <li><strong>Sessions Completed:</strong> Aim for consistency, not just quantity</li>
+                <li><strong>Distraction Reduction:</strong> Watch this number decrease over time</li>
+                <li><strong>Work Quality:</strong> Review your session notes for insights and breakthroughs</li>
+                <li><strong>Task Completion:</strong> Are you finishing what you planned during each session?</li>
+            </ul>
+
+            <div class="tip-box">
+                <strong>🎓 Remember:</strong> Deep work is a skill that requires practice. Don't be discouraged by initial difficulties. With consistent practice using this timer, you'll develop the ability to focus intensely and produce exceptional work.
+            </div>
+
+            <h3>📞 Support</h3>
+            <p>For questions or feedback about this tool, you can provide feedback to help improve future versions.</p>
+
+            <button class="manual-close-btn" onclick="closeManual()">Close Manual</button>
+        </div>
+    </div>
+
+    <!-- Save Modal -->
+    <div id="saveModal" class="modal">
+        <div class="modal-content">
+            <h3>Session Complete! 🎉</h3>
+            <p>Would you like to save this session?</p>
+            <label style="display: block; font-weight: 600; color: #4a5568; margin-bottom: 8px;">Session Notes (Optional)</label>
+            <textarea id="sessionNotes" rows="3" placeholder="What did you accomplish? Any insights?"></textarea>
+            <div class="modal-buttons">
+                <button class="modal-btn save" onclick="saveSession()">💾 Save Session</button>
+                <button class="modal-btn skip" onclick="skipSave()">Skip</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let timer = null;
+        let totalSeconds = 1500; // 25 minutes
+        let isRunning = false;
+        let currentMode = 'deep';
+        let sessionsCompleted = 0;
+        let distractions = 0;
+        let savedSessions = [];
+        let workNotes = '';
+        let sessionPlan = null; // {goal: "", target: 0, startDate: ""}
+
+        const timeDisplay = document.getElementById('timeDisplay');
+        const toggleBtn = document.getElementById('toggleBtn');
+        const saveModal = document.getElementById('saveModal');
+        const sessionNotes = document.getElementById('sessionNotes');
+        const sessionsHistory = document.getElementById('sessionsHistory');
+        const sessionsList = document.getElementById('sessionsList');
+        const manualModal = document.getElementById('manualModal');
+        const workNotesTextarea = document.getElementById('workNotes');
+        const notesSavedIndicator = document.getElementById('notesSavedIndicator');
+        const currentPlanDisplay = document.getElementById('currentPlanDisplay');
+        const progressBarContainer = document.getElementById('progressBarContainer');
+        const progressBar = document.getElementById('progressBar');
+        const outcomeSummary = document.getElementById('outcomeSummary');
+
+        // Load saved data on startup
+        function loadSavedData() {
+            const saved = localStorage.getItem('deepWorkData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                sessionsCompleted = data.sessionsCompleted || 0;
+                distractions = data.distractions || 0;
+                savedSessions = data.savedSessions || [];
+                workNotes = data.workNotes || '';
+                sessionPlan = data.sessionPlan || null;
+                
+                document.getElementById('sessionsCount').textContent = sessionsCompleted;
+                document.getElementById('distractionsCount').textContent = distractions;
+                workNotesTextarea.value = workNotes;
+                renderSessions();
+                updatePlanDisplay();
+            }
+        }
+
+        // Save all data to localStorage
+        function saveAllData() {
+            const data = {
+                sessionsCompleted,
+                distractions,
+                savedSessions,
+                workNotes,
+                sessionPlan
+            };
+            localStorage.setItem('deepWorkData', JSON.stringify(data));
+        }
+
+        function setPlan() {
+            const goal = document.getElementById('planGoal').value.trim();
+            const target = parseInt(document.getElementById('planTarget').value);
+
+            if (!goal || !target || target < 1) {
+                alert('Please enter a valid goal and target number of sessions.');
+                return;
+            }
+
+            sessionPlan = {
+                goal: goal,
+                target: target,
+                startDate: new Date().toLocaleDateString(),
+                startingSessions: sessionsCompleted
+            };
+
+            saveAllData();
+            updatePlanDisplay();
+            document.getElementById('planGoal').value = '';
+            document.getElementById('planTarget').value = '';
+        }
+
+        function updatePlanDisplay() {
+            if (!sessionPlan) {
+                currentPlanDisplay.className = 'current-plan none';
+                currentPlanDisplay.innerHTML = '<div class="plan-detail"><strong>Current Plan:</strong> No plan set</div>';
+                progressBarContainer.style.display = 'none';
+                return;
+            }
+
+            const sessionsInPlan = sessionsCompleted - sessionPlan.startingSessions;
+            const percentComplete = Math.min((sessionsInPlan / sessionPlan.target) * 100, 100);
+            const remaining = Math.max(sessionPlan.target - sessionsInPlan, 0);
+
+            currentPlanDisplay.className = 'current-plan';
+            currentPlanDisplay.innerHTML = `
+                <div class="plan-detail"><strong>Goal:</strong> ${sessionPlan.goal}</div>
+                <div class="plan-detail"><strong>Target:</strong> ${sessionPlan.target} sessions</div>
+                <div class="plan-detail"><strong>Completed:</strong> ${sessionsInPlan} / ${sessionPlan.target}</div>
+                <div class="plan-detail"><strong>Remaining:</strong> ${remaining} sessions</div>
+                <div class="plan-detail"><strong>Started:</strong> ${sessionPlan.startDate}</div>
+            `;
+
+            progressBarContainer.style.display = 'block';
+            progressBar.style.width = percentComplete + '%';
+            progressBar.textContent = Math.round(percentComplete) + '%';
+            
+            if (percentComplete === 100) {
+                progressBar.className = 'progress-bar complete';
+            } else if (percentComplete >= 80) {
+                progressBar.className = 'progress-bar';
+            } else if (percentComplete >= 50) {
+                progressBar.className = 'progress-bar warning';
+            } else {
+                progressBar.className = 'progress-bar warning';
+            }
+        }
+
+        function calculateOutcome() {
+            if (!sessionPlan) {
+                return null;
+            }
+
+            const sessionsInPlan = sessionsCompleted - sessionPlan.startingSessions;
+            const target = sessionPlan.target;
+            const shortfall = target - sessionsInPlan;
+            const percentComplete = (sessionsInPlan / target) * 100;
+
+            let category, description, remedy;
+
+            if (percentComplete >= 95) {
+                category = 'Excellence Achieved';
+                description = `Outstanding! You completed ${sessionsInPlan} out of ${target} sessions (${Math.round(percentComplete)}%). You demonstrated exceptional commitment and consistency in your deep work practice.`;
+                remedy = null;
+            } else if (percentComplete >= 85) {
+                category = 'Proficient Performance';
+                description = `Very good! You completed ${sessionsInPlan} out of ${target} sessions (${Math.round(percentComplete)}%). You showed strong commitment with only ${shortfall} session(s) short of your target.`;
+                remedy = {
+                    title: 'Recommendations for Improvement:',
+                    items: [
+                        'Review your calendar to identify where sessions were missed',
+                        'Set calendar reminders 15 minutes before planned deep work sessions',
+                        'Consider reducing other commitments slightly to protect deep work time',
+                        'Implement a "no meetings" block during your peak cognitive hours'
+                    ]
+                };
+            } else if (percentComplete >= 70) {
+                category = 'Developing Capacity';
+                description = `Good effort! You completed ${sessionsInPlan} out of ${target} sessions (${Math.round(percentComplete)}%). You're building the habit but fell ${shortfall} session(s) short. This is a common stage in developing deep work capacity.`;
+                remedy = {
+                    title: 'Action Plan to Reach Target:',
+                    items: [
+                        'Start with a lower target (reduce by 25%) to build confidence and consistency',
+                        'Schedule sessions at the exact same time each day to build a routine',
+                        'Prepare your workspace the night before to reduce friction',
+                        'Use implementation intentions: "When X happens, I will do deep work"',
+                        'Track daily completion with a visible calendar or chart',
+                        'Find an accountability partner to check in with weekly'
+                    ]
+                };
+            } else {
+                category = 'Needs Significant Support';
+                description = `You completed ${sessionsInPlan} out of ${target} sessions (${Math.round(percentComplete)}%), falling ${shortfall} session(s) short. This indicates barriers that need to be addressed before deep work can become consistent.`;
+                remedy = {
+                    title: 'Intensive Intervention Plan:',
+                    items: [
+                        'Reduce target to 25% of original goal to ensure success and build momentum',
+                        'Identify and document specific barriers preventing session completion',
+                        'Start with just 10-minute sessions if 25 minutes feels overwhelming',
+                        'Clear all commitments during planned deep work time - treat it as unmovable',
+                        'Work with a coach or mentor to restructure your schedule',
+                        'Examine if your goal aligns with your actual priorities and values',
+                        'Consider whether environmental factors (noise, interruptions) need addressing',
+                        'Review time logs to find where time is actually going each day'
+                    ]
+                };
+            }
+
+            return {
+                category,
+                description,
+                remedy,
+                stats: {
+                    completed: sessionsInPlan,
+                    target: target,
+                    shortfall: shortfall,
+                    percentComplete: Math.round(percentComplete)
+                }
+            };
+        }
+
+        function viewSummary() {
+            const outcome = calculateOutcome();
+            
+            if (!outcome) {
+                alert('No session plan set. Please create a plan first to view your performance summary.');
+                return;
+            }
+
+            let badgeClass = '';
+            if (outcome.stats.percentComplete >= 95) badgeClass = 'excellence';
+            else if (outcome.stats.percentComplete >= 85) badgeClass = 'proficient';
+            else if (outcome.stats.percentComplete >= 70) badgeClass = 'developing';
+            else badgeClass = 'needs-support';
+
+            let html = `
+                <div class="outcome-badge ${badgeClass}">
+                    ${outcome.category}
+                </div>
+                <div class="outcome-description">
+                    ${outcome.description}
+                </div>
+                <div style="background: #f7fafc; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                    <div class="plan-detail"><strong>Goal:</strong> ${sessionPlan.goal}</div>
+                    <div class="plan-detail"><strong>Sessions Completed:</strong> ${outcome.stats.completed} / ${outcome.stats.target}</div>
+                    <div class="plan-detail"><strong>Completion Rate:</strong> ${outcome.stats.percentComplete}%</div>
+                    ${outcome.stats.shortfall > 0 ? `<div class="plan-detail"><strong>Sessions Short:</strong> ${outcome.stats.shortfall}</div>` : ''}
+                    <div class="plan-detail"><strong>Total Distractions Logged:</strong> ${distractions}</div>
+                    ${distractions > 0 ? `<div class="plan-detail"><strong>Avg Distractions per Session:</strong> ${(distractions / sessionsCompleted).toFixed(1)}</div>` : ''}
+                </div>
+            `;
+
+            if (outcome.remedy) {
+                html += `
+                    <div class="remedy-section">
+                        <h4>🔧 ${outcome.remedy.title}</h4>
+                        <ul>
+                            ${outcome.remedy.items.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            document.getElementById('outcomeContent').innerHTML = html;
+            outcomeSummary.style.display = 'block';
+            outcomeSummary.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateDisplay() {
+            timeDisplay.textContent = formatTime(totalSeconds);
+        }
+
+        function toggleTimer() {
+            if (isRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            isRunning = true;
+            toggleBtn.innerHTML = '<span>⏸</span> Pause';
+            timer = setInterval(() => {
+                if (totalSeconds > 0) {
+                    totalSeconds--;
+                    updateDisplay();
+                } else {
+                    completeSession();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            isRunning = false;
+            toggleBtn.innerHTML = '<span>▶</span> Start';
+            clearInterval(timer);
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            if (currentMode === 'deep') {
+                totalSeconds = 1500;
+            } else if (currentMode === 'shallow') {
+                totalSeconds = 900;
+            } else {
+                totalSeconds = 300;
+            }
+            updateDisplay();
+        }
+
+        function setMode(mode) {
+            pauseTimer();
+            currentMode = mode;
+            
+            // Update button styles
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update time display class
+            timeDisplay.className = `time ${mode}`;
+
+            // Set duration
+            if (mode === 'deep') {
+                totalSeconds = 1500;
+            } else if (mode === 'shallow') {
+                totalSeconds = 900;
+            } else {
+                totalSeconds = 300;
+            }
+            updateDisplay();
+        }
+
+        function completeSession() {
+            pauseTimer();
+            playCompletionSound();
+            sessionsCompleted++;
+            document.getElementById('sessionsCount').textContent = sessionsCompleted;
+            updatePlanDisplay();
+            saveModal.classList.add('active');
+        }
+
+        function playCompletionSound() {
+            const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIGGi77OeeUAYMUKfk8LZjHAU5k9fyz3ksB');
+            audio.play().catch(() => {});
+        }
+
+        function logDistraction() {
+            distractions++;
+            document.getElementById('distractionsCount').textContent = distractions;
+            saveAllData();
+        }
+
+        function saveNotes() {
+            workNotes = workNotesTextarea.value;
+            saveAllData();
+            
+            // Show saved indicator
+            notesSavedIndicator.classList.add('show');
+            setTimeout(() => {
+                notesSavedIndicator.classList.remove('show');
+            }, 2000);
+        }
+
+        function clearNotes() {
+            if (confirm('Clear all notes? This cannot be undone.')) {
+                workNotesTextarea.value = '';
+                workNotes = '';
+                saveAllData();
+            }
+        }
+
+        function openManual() {
+            manualModal.classList.add('active');
+        }
+
+        function closeManual() {
+            manualModal.classList.remove('active');
+        }
+
+        // Auto-save notes every 30 seconds
+        setInterval(() => {
+            if (workNotesTextarea.value !== workNotes) {
+                saveNotes();
+            }
+        }, 30000);
+
+        function saveSession() {
+            const task = document.getElementById('currentTask').value;
+            const ritual = document.getElementById('ritual').value;
+            const notes = sessionNotes.value;
+            
+            const session = {
+                id: Date.now(),
+                date: new Date().toLocaleString(),
+                mode: currentMode,
+                task: task || 'Untitled Session',
+                ritual: ritual,
+                distractions: distractions,
+                notes: notes
+            };
+
+            savedSessions.unshift(session);
+            renderSessions();
+            closeModal();
+            saveAllData();
+        }
+
+        function skipSave() {
+            closeModal();
+        }
+
+        function closeModal() {
+            saveModal.classList.remove('active');
+            sessionNotes.value = '';
+        }
+
+        function renderSessions() {
+            if (savedSessions.length === 0) {
+                sessionsHistory.classList.add('hidden');
+                return;
+            }
+
+            sessionsHistory.classList.remove('hidden');
+            sessionsList.innerHTML = savedSessions.map(session => `
+                <div class="session-item">
+                    <div class="session-header">
+                        <div>
+                            <div class="session-title">${session.task}</div>
+                            <div class="session-date">${session.date}</div>
+                        </div>
+                        <button class="delete-session-btn" onclick="deleteSession(${session.id})">🗑️</button>
+                    </div>
+                    <div class="session-details">
+                        <div><strong>Mode:</strong> ${session.mode.charAt(0).toUpperCase() + session.mode.slice(1)} Work</div>
+                        ${session.ritual ? `<div><strong>Ritual:</strong> ${session.ritual}</div>` : ''}
+                        <div><strong>Distractions:</strong> ${session.distractions}</div>
+                        ${session.notes ? `<div class="session-notes">${session.notes}</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteSession(id) {
+            savedSessions = savedSessions.filter(s => s.id !== id);
+            renderSessions();
+            saveAllData();
+        }
+
+        function clearAll() {
+            if (confirm('Clear all data including saved sessions, notes, and plan?')) {
+                pauseTimer();
+                sessionsCompleted = 0;
+                distractions = 0;
+                savedSessions = [];
+                workNotes = '';
+                sessionPlan = null;
+                document.getElementById('sessionsCount').textContent = 0;
+                document.getElementById('distractionsCount').textContent = 0;
+                document.getElementById('currentTask').value = '';
+                document.getElementById('ritual').value = '';
+                workNotesTextarea.value = '';
+                outcomeSummary.style.display = 'none';
+                renderSessions();
+                resetTimer();
+                updatePlanDisplay();
+                saveAllData();
+            }
+        }
+
+        // Initialize
+        loadSavedData();
+        updateDisplay();
+    </script>
+</body>
+</html>
